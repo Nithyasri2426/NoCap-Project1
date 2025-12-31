@@ -20,7 +20,7 @@ export function Navigation() {
           <div className="bg-primary/10 p-2 rounded-lg group-hover:bg-primary/20 transition-colors">
             <ScanEye className="w-6 h-6 text-primary" />
           </div>
-          <span className="text-xl font-bold font-display tracking-tight">AuthentiScan</span>
+          <span className="text-xl font-bold font-display tracking-tight">NoCap</span>
         </Link>
 
         {/* Desktop Nav */}

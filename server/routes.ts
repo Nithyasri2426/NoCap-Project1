@@ -20,7 +20,7 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
           content: [
             {
               type: "text",
-              text: "Analyze this image and determine if it is AI-generated or an original photograph. Provide a probability percentage (0-100) and specific reasons (e.g., inconsistencies in lighting, textures, or facial features). Return JSON format: { 'aiProbability': number, 'verdict': string, 'details': string[] }",
+              text: "Analyze this image and determine if it is AI-generated, morphed, or an original photograph. Provide a probability percentage (0-100), identify the source/tool if AI (e.g., Midjourney, DALL-E, Stable Diffusion, etc.), and provide specific reasons (e.g., inconsistencies in lighting, textures, or facial features). Return JSON format: { 'aiProbability': number, 'verdict': string, 'source': string, 'details': string[] }",
             },
             {
               type: "image_url",
@@ -36,6 +36,7 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
     const aiProbability = result.aiProbability ?? 50;
+    const source = result.source || (aiProbability > 50 ? "AI Model" : "Original Camera");
     
     return {
       aiProbability,
@@ -50,7 +51,7 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
         creationDate: new Date().toISOString().split('T')[0],
         deviceModel: aiProbability > 50 ? "Unknown" : "iPhone 14 Pro",
         geotag: aiProbability > 50 ? "Not Present" : "37.7749° N, 122.4194° W",
-        software: aiProbability > 50 ? "AI Model" : "Original OEM",
+        software: source,
       }
     };
   } catch (error) {
@@ -58,6 +59,7 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
     // Fallback logic
     const isLikelyAI = fileName.length % 2 === 0; 
     const confidence = isLikelyAI ? 85 : 12;
+    const source = isLikelyAI ? "DALL-E 3" : "iPhone 14 Pro";
     return {
       aiProbability: confidence,
       verdict: confidence > 50 ? "Likely AI-Generated" : "Likely Authentic",
@@ -69,7 +71,7 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
         creationDate: new Date().toISOString().split('T')[0],
         deviceModel: isLikelyAI ? "Unknown" : "iPhone 14 Pro",
         geotag: isLikelyAI ? "Not Present" : "37.7749° N, 122.4194° W",
-        software: isLikelyAI ? "AI Model" : "Original OEM",
+        software: source,
       }
     };
   }

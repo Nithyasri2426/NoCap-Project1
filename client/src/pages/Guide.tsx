@@ -13,7 +13,7 @@ export default function Guide() {
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-display mb-6">Navigating Digital Trust</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Understanding AI generation, morphing attacks, and how AuthentiScan protects your digital integrity.
+          Understanding AI generation, morphing attacks, and how NoCap protects your digital integrity.
         </p>
       </div>
 
@@ -24,7 +24,7 @@ export default function Guide() {
           </CardHeader>
           <CardContent>
             <p className="mb-6 text-muted-foreground">
-              AuthentiScan provides a probability score based on multiple vectors of analysis. No detection tool is 100% perfect, but our multi-layered approach offers industry-leading accuracy.
+              NoCap provides a probability score based on multiple vectors of analysis. No detection tool is 100% perfect, but our multi-layered approach offers industry-leading accuracy.
             </p>
             
             <div className="grid sm:grid-cols-2 gap-6">
@@ -60,13 +60,13 @@ export default function Guide() {
               <AccordionItem value="item-1">
                 <AccordionTrigger>What is a "Morphing Attack"?</AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  A morphing attack involves blending two faces together into a single image that resembles both individuals. This allows two different people to potentially unlock the same biometric security system or use the same passport. AuthentiScan looks for pixel-level ghosting artifacts typical of this process.
+                  A morphing attack involves blending two faces together into a single image that resembles both individuals. This allows two different people to potentially unlock the same biometric security system or use the same passport. NoCap looks for pixel-level ghosting artifacts typical of this process.
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-2">
                 <AccordionTrigger>Why does metadata matter?</AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  Metadata (EXIF) contains the "digital fingerprint" of a camera sensor. AI generators often strip this data or leave specific software signatures (like "Adobe Photoshop" or "Stable Diffusion"). AuthentiScan cross-references this data against the image content.
+                  Metadata (EXIF) contains the "digital fingerprint" of a camera sensor. AI generators often strip this data or leave specific software signatures (like "Adobe Photoshop" or "Stable Diffusion"). NoCap cross-references this data against the image content.
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-3">

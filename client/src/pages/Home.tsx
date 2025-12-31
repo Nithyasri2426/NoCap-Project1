@@ -58,7 +58,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
           >
-            AuthentiScan uses state-of-the-art algorithms to detect deepfakes, AI-generated art, and manipulated photos in seconds.
+            NoCap uses state-of-the-art algorithms to detect deepfakes, AI-generated art, and manipulated photos in seconds.
           </motion.p>
 
           <motion.div 
@@ -119,7 +119,7 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">How AuthentiScan Works</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">How NoCap Works</h2>
               <div className="space-y-8">
                 {[
                   { title: "Upload Your Image", desc: "Drag and drop any image file (JPG, PNG, WEBP). We process it securely in real-time." },

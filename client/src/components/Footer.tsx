@@ -9,7 +9,7 @@ export function Footer() {
           <div className="col-span-1 md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <ScanEye className="w-6 h-6 text-primary" />
-              <span className="text-xl font-bold font-display">AuthentiScan</span>
+              <span className="text-xl font-bold font-display">NoCap</span>
             </Link>
             <p className="text-muted-foreground max-w-sm mb-6">
               Empowering digital trust through advanced AI detection. Verify images, analyze metadata, and ensure authenticity in a generated world.
@@ -43,7 +43,7 @@ export function Footer() {
         </div>
         
         <div className="border-t mt-12 pt-8 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} AuthentiScan. All rights reserved.
+          © {new Date().getFullYear()} NoCap. All rights reserved.
         </div>
       </div>
     </footer>
