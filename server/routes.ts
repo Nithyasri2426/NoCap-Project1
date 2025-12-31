@@ -37,13 +37,14 @@ async function analyzeImageWithAI(imagePath: string, fileName: string) {
     const result = JSON.parse(response.choices[0].message.content || "{}");
     const aiProbability = result.aiProbability ?? 50;
     const source = result.source || (aiProbability > 50 ? "AI Model" : "Original Camera");
+    const isMorphed = result.verdict?.toLowerCase().includes("morph") || aiProbability > 60;
     
     return {
       aiProbability,
-      verdict: aiProbability > 50 ? "Likely AI-Generated" : "Likely Authentic",
+      verdict: isMorphed ? "Morphed Image Detected" : (aiProbability > 50 ? "Likely AI-Generated" : "Likely Authentic"),
       morphDetails: (result.details || []).map((d: string) => ({
-        check: "AI Analysis",
-        passed: aiProbability <= 50,
+        check: isMorphed ? "Morphing Detection" : "Inconsistency Check",
+        passed: !isMorphed && aiProbability <= 50,
         description: d,
       })),
       metadata: {
