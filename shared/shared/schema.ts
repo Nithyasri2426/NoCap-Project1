@@ -9,9 +9,11 @@ export const scans = pgTable("scans", {
   fileName: text("file_name").notNull(),
   fileType: text("file_type").notNull(),
   aiProbability: integer("ai_probability").notNull(), // 0-100
+  morphScore: integer("morph_score").notNull().default(0), // 0-100
   verdict: text("verdict").notNull(), // "Likely AI-Generated" | "Likely Authentic"
   morphDetails: json("morph_details").notNull(),
   metadata: json("metadata").notNull(),
+  explainData: json("explain_data").notNull().default({}),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -36,4 +38,13 @@ export interface ImageMetadata {
   deviceModel: string;
   geotag: string;
   software: string;
+}
+
+export interface ExplainData {
+  textureAnomalies: string;
+  edgeInconsistencies: string;
+  lightingMismatch: string;
+  metadataConflicts: string;
+  summary: string;
+  heatmapUrl?: string;
 }

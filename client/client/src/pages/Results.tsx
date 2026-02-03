@@ -1,6 +1,6 @@
 import { useRoute, Link } from "wouter";
 import { useScan } from "@/hooks/use-scans";
-import { Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldAlert, ArrowLeft, Download, ShieldCheck } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldAlert, ArrowLeft, Download, ShieldCheck, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,44 +17,93 @@ export default function Results() {
   const downloadReport = () => {
     if (!scan) return;
     const doc = new jsPDF();
-    doc.setFontSize(22);
-    doc.setTextColor(220, 38, 38);
-    doc.text("NoCap Analysis Report", 105, 20, { align: "center" });
-    doc.setFontSize(12);
-    doc.setTextColor(100);
-    doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, 30, { align: "center" });
-    doc.setDrawColor(200);
-    doc.line(20, 35, 190, 35);
-    doc.setFontSize(16);
-    doc.setTextColor(0);
-    doc.text("Summary", 20, 45);
-    doc.setFontSize(12);
-    doc.text(`Filename: ${scan.fileName}`, 20, 55);
-    doc.text(`Verdict: ${scan.verdict}`, 20, 65);
-    doc.text(`AI Probability: ${scan.aiProbability}%`, 20, 75);
+    const explainData = scan.explainData as any;
     const metadata = scan.metadata as any;
-    doc.text(`Source/Software: ${metadata.software || 'N/A'}`, 20, 85);
-    doc.text("Morph Detection Details", 20, 100);
-    const morphDetails = scan.morphDetails as any[];
+    
+    // Header - Matching the layout of the user provided PDF
+    doc.setFontSize(18);
+    doc.setTextColor(0);
+    doc.text("AI Image Detection Report", 15, 20);
+    
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(`Report generation time: ${new Date().toLocaleString()}`, 130, 20);
+    
+    doc.setDrawColor(200);
+    doc.line(15, 25, 195, 25);
+    
+    // Summary Section
+    doc.setFontSize(14);
+    doc.setTextColor(0);
+    doc.text("Detection Results Summary", 15, 35);
+    
+    // Main Verdict Box
+    doc.setFillColor(245, 245, 245);
+    doc.rect(15, 40, 180, 40, 'F');
+    
+    doc.setFontSize(11);
+    doc.text(`Filename: ${scan.fileName}`, 20, 48);
+    doc.text(`Final Verdict: ${scan.verdict}`, 20, 56);
+    
+    doc.setFontSize(10);
+    doc.text(`AI Probability: ${scan.aiProbability}%`, 20, 68);
+    doc.text(`Morphing Score: ${scan.morphScore}%`, 100, 68);
+
+    // Add Uploaded Image to Report
+    try {
+      doc.addImage(scan.imageUrl, 'JPEG', 15, 75, 50, 28);
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      doc.text("Analyzed Image Preview", 15, 106);
+    } catch (e) {
+      console.error("Failed to add image to PDF", e);
+    }
+    
+    // Visual Explainability Details
+    doc.setFontSize(12);
+    doc.setTextColor(0);
+    doc.text("Forensic Analysis Details", 15, 115);
+    
     autoTable(doc, {
-      startY: 105,
-      head: [['Check', 'Status', 'Description']],
-      body: morphDetails.map(d => [d.check, d.passed ? "PASSED" : "FAILED", d.description]),
-      headStyles: { fillColor: [220, 38, 38] },
+      startY: 120,
+      head: [['Category', 'Finding']],
+      body: [
+        ['Texture Anomalies', explainData?.textureAnomalies || "N/A"],
+        ['Edge Inconsistencies', explainData?.edgeInconsistencies || "N/A"],
+        ['Lighting Mismatch', explainData?.lightingMismatch || "N/A"],
+        ['Metadata Integrity', explainData?.metadataConflicts || "N/A"],
+        ['Summary', explainData?.summary || "N/A"]
+      ],
+      theme: 'striped',
+      headStyles: { fillColor: [60, 60, 60] },
+      styles: { fontSize: 9 }
     });
-    const finalY = (doc as any).lastAutoTable.finalY || 105;
-    doc.text("Technical Metadata", 20, finalY + 15);
+    
+    const finalY = (doc as any).lastAutoTable.finalY || 100;
+    
+    // Technical Specs
+    doc.setFontSize(12);
+    doc.text("Technical Metadata", 15, finalY + 15);
+    
     autoTable(doc, {
       startY: finalY + 20,
       body: [
-        ["File Type", metadata.fileType],
-        ["Creation Date", metadata.creationDate],
         ["Device Model", metadata.deviceModel],
+        ["Software/Source", metadata.software],
         ["Geotag", metadata.geotag],
-        ["Software Used", metadata.software]
+        ["File Format", metadata.fileType]
       ],
       theme: 'grid',
+      styles: { fontSize: 9 }
     });
+
+    // Footer
+    const lastY = (doc as any).lastAutoTable.finalY || finalY + 20;
+    doc.setFontSize(8);
+    doc.setTextColor(150);
+    const footerText = "The results of this report are for reference only, and the final interpretation is reserved by this platform.";
+    doc.text(footerText, 105, 280, { align: "center" });
+    
     doc.save(`NoCap_Report_${scan.id}.pdf`);
   };
 
@@ -87,7 +136,12 @@ export default function Results() {
     { name: 'AI', value: scan.aiProbability },
     { name: 'Human', value: 100 - scan.aiProbability },
   ];
+  const morphChartData = [
+    { name: 'Morphed', value: scan.morphScore },
+    { name: 'Original', value: 100 - scan.morphScore },
+  ];
   const chartColors = ['#E91E63', '#22C55E'];
+  const morphColors = ['#F59E0B', '#22C55E'];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -99,7 +153,12 @@ export default function Results() {
           <h1 className="text-4xl font-bold font-display tracking-tight">Analysis Results</h1>
           <p className="text-muted-foreground mt-1">Analysis ID: #{scan.id} • {new Date().toLocaleDateString()}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/explain-analysis/${scan.id}`}>
+            <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary/5">
+              <Info className="mr-2 w-4 h-4" /> Explain the Verdict
+            </Button>
+          </Link>
           <Button onClick={downloadReport} variant="outline" className="rounded-full">
             <Download className="mr-2 w-4 h-4" /> Download Report
           </Button>
@@ -128,27 +187,22 @@ export default function Results() {
             </div>
           </Card>
 
-          <Card className="border-0 shadow-lg overflow-hidden">
-            <div className={`h-2 w-full ${isLikelyAI ? 'bg-destructive' : 'border-green-500 bg-green-500'}`} />
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>AI Detection Confidence</span>
-                <Badge variant={isLikelyAI ? "destructive" : "secondary"} className="rounded-full px-3">
-                  {scan.verdict}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col md:flex-row items-center gap-8 py-4">
-                <div className="h-[180px] w-[180px] relative">
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="border-0 shadow-lg overflow-hidden">
+              <div className={`h-2 w-full ${isLikelyAI ? 'bg-destructive' : 'bg-green-500'}`} />
+              <CardHeader>
+                <CardTitle className="text-lg">AI Detection Confidence</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center">
+                <div className="h-[150px] w-[150px] relative">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={chartData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={80}
+                        innerRadius={50}
+                        outerRadius={70}
                         paddingAngle={5}
                         dataKey="value"
                       >
@@ -159,28 +213,51 @@ export default function Results() {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span className="text-3xl font-bold">{scan.aiProbability}%</span>
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">AI Probability</span>
+                    <span className="text-2xl font-bold">{scan.aiProbability}%</span>
+                    <span className="text-[8px] text-muted-foreground uppercase font-semibold">AI Prob.</span>
                   </div>
                 </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <p className="text-lg text-muted-foreground leading-relaxed">
-                    This image shows a <span className="font-bold text-foreground">{isLikelyAI ? 'high' : 'low'} probability</span> of being generated by artificial intelligence.
-                  </p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 rounded-lg bg-secondary/50 border">
-                      <div className="text-xs text-muted-foreground mb-1">Detected Source</div>
-                      <div className="font-bold">{metadata.software}</div>
-                    </div>
-                    <div className="p-3 rounded-lg bg-secondary/50 border">
-                      <div className="text-xs text-muted-foreground mb-1">Integrity Score</div>
-                      <div className="font-bold text-green-600">{100 - scan.aiProbability}%</div>
-                    </div>
+                <Badge variant={isLikelyAI ? "destructive" : "secondary"} className="mt-4 rounded-full">
+                  {scan.verdict}
+                </Badge>
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-lg overflow-hidden">
+              <div className={`h-2 w-full ${scan.morphScore > 50 ? 'bg-amber-500' : 'bg-green-500'}`} />
+              <CardHeader>
+                <CardTitle className="text-lg">Morphing Score Card</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center">
+                <div className="h-[150px] w-[150px] relative">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={morphChartData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={70}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {morphChartData.map((entry, index) => (
+                          <Cell key={`cell-morph-${index}`} fill={morphColors[index]} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span className="text-2xl font-bold">{scan.morphScore}%</span>
+                    <span className="text-[8px] text-muted-foreground uppercase font-semibold">Morph Score</span>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                <Badge variant={scan.morphScore > 50 ? "destructive" : "secondary"} className="mt-4 rounded-full">
+                  {scan.morphScore > 50 ? "High Morph Risk" : "Low Morph Risk"}
+                </Badge>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <div className="lg:col-span-1 space-y-6">
@@ -220,6 +297,7 @@ export default function Results() {
                   { label: "Creation Date", value: metadata.creationDate, status: "Authentic" },
                   { label: "Software", value: metadata.software, status: isLikelyAI ? "Suspicious" : "Authentic" },
                   { label: "Device Model", value: metadata.deviceModel, status: "Authentic" },
+                  { label: "Geotag", value: metadata.geotag, status: "Authentic" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center justify-between text-sm py-2 border-b last:border-0">
                     <span className="text-muted-foreground">{item.label}:</span>

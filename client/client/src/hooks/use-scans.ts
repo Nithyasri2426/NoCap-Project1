@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, buildUrl } from "@shared/routes";
-import { useToast } from "@/hooks/use-toast";
-import type { Scan } from "@shared/schema";
+import { api, buildUrl} from "../../../../shared/shared/routes";
+import { useToast } from "./use-toast";
 import { z } from "zod";
+
 
 // Create Input Type from Zod Schema
 type CreateScanInput = z.infer<typeof api.scans.create.input>;

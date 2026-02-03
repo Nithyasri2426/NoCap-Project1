@@ -4,7 +4,7 @@ import {
   scans,
   type InsertScan,
   type Scan
-} from "@shared/schema";
+} from "../../shared/shared/schema.ts";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {

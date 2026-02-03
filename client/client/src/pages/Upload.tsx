@@ -13,24 +13,57 @@ export default function Upload() {
   const [preview, setPreview] = useState<string | null>(null);
   const createScan = useCreateScan();
 
+  const [isVideo, setIsVideo] = useState(false);
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const selected = acceptedFiles[0];
     if (selected) {
+      const isVid = selected.type.startsWith('video/');
+      setIsVideo(isVid);
       setFile(selected);
-      const reader = new FileReader();
-      reader.onload = () => setPreview(reader.result as string);
-      reader.readAsDataURL(selected);
+      
+      if (isVid) {
+        // Simplified: using a generic video icon as preview for now
+        setPreview("https://images.unsplash.com/photo-1516245834210-c4c142787335");
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => setPreview(reader.result as string);
+        reader.readAsDataURL(selected);
+      }
     }
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { 'image/*': ['.jpeg', '.jpg', '.png', '.webp'] },
+    accept: { 
+      'image/*': ['.jpeg', '.jpg', '.png', '.webp'],
+      'video/*': ['.mp4', '.mov', '.avi']
+    },
     maxFiles: 1,
   });
 
   const handleAnalyze = () => {
     if (!file || !preview) return;
+
+    if (isVideo) {
+      // Use the new video analysis endpoint
+      const videoData = {
+        fileName: file.name,
+        fileType: file.type,
+      };
+      
+      // Using fetch directly for the custom endpoint since useCreateScan is typed for images
+      fetch('/api/scans/video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(videoData)
+      })
+      .then(res => res.json())
+      .then(data => {
+        setLocation(`/results/${data.id}`);
+      });
+      return;
+    }
 
     createScan.mutate(
       {
@@ -51,7 +84,7 @@ export default function Upload() {
       <div className="text-center mb-10">
         <h1 className="text-4xl font-bold font-display mb-4">Upload Your Image</h1>
         <p className="text-muted-foreground text-lg">
-          Support for JPG, PNG, WEBP. Maximum file size 10MB.
+          Support for JPG, PNG, WEBP and Video (MP4, MOV). Maximum file size 10MB.
         </p>
       </div>
 
@@ -78,15 +111,15 @@ export default function Upload() {
                   <UploadCloud className="w-10 h-10 text-primary" />
                 </div>
                 <h3 className="text-xl font-bold mb-2">
-                  {isDragActive ? "Drop image here..." : "Drag & Drop Image"}
+                  {isDragActive ? "Drop files here..." : "Drag & Drop Image or Video"}
                 </h3>
                 <p className="text-muted-foreground mb-6">
                   or click to browse your files
                 </p>
-                <div className="flex gap-4 justify-center text-xs text-muted-foreground/60">
-                  <span className="flex items-center"><FileImage className="w-3 h-3 mr-1" /> JPG</span>
-                  <span className="flex items-center"><FileImage className="w-3 h-3 mr-1" /> PNG</span>
+                <div className="flex gap-4 justify-center text-xs text-muted-foreground/60 flex-wrap">
+                  <span className="flex items-center"><FileImage className="w-3 h-3 mr-1" /> JPG/PNG</span>
                   <span className="flex items-center"><FileImage className="w-3 h-3 mr-1" /> WEBP</span>
+                  <span className="flex items-center"><FileImage className="w-3 h-3 mr-1" /> MP4/MOV</span>
                 </div>
               </div>
             </motion.div>
@@ -97,12 +130,21 @@ export default function Upload() {
             >
               <Card className="overflow-hidden border-2">
                 <div className="relative aspect-video bg-black/5 flex items-center justify-center overflow-hidden">
-                  <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+                  {isVideo ? (
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="bg-primary/20 p-8 rounded-full">
+                        <UploadCloud className="w-16 h-16 text-primary animate-pulse" />
+                      </div>
+                      <p className="font-bold">Video Ready for Analysis</p>
+                    </div>
+                  ) : (
+                    <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+                  )}
                   <button 
-                    onClick={(e) => { e.stopPropagation(); setFile(null); setPreview(null); }}
+                    onClick={(e) => { e.stopPropagation(); setFile(null); setPreview(null); setIsVideo(false); }}
                     className="absolute top-4 right-4 bg-white/90 hover:bg-white p-2 rounded-full shadow-lg transition-colors text-destructive"
                   >
-                    Change Image
+                    Change File
                   </button>
                 </div>
                 <div className="p-6 bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
